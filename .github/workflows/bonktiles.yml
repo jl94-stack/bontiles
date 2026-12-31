@@ -8,34 +8,55 @@ on:
     - cron: "42 11,12,15,16 * * *"     # 14:00 and 18:00 in Paris, summer and winter
 permissions: { contents: write }
 jobs:
-  fabriquer:
+  fabriquer:                              # 1. choose the ideas, write the songs and the charts
     if: github.event.schedule == '23 1 * * *' || inputs.action == 'fabriquer'
     runs-on: ubuntu-latest
-    timeout-minutes: 240
-    concurrency: { group: fabriquer }
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt && python learn.py && python make.py --prepare 2
+      - uses: actions/upload-artifact@v4
+        with: { name: plan, path: "out\nscores.json\nstats.json\nRAPPORT.md\nhistory.json", retention-days: 2 }
+  dessiner:                               # 2. 14 machines draw the pieces at the same time
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { matrix: { video: [1, 2], part: [0, 1, 2, 3, 4, 5, 6] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: plan }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && npm install --silent
+      - run: node render.mjs $(ls -d out/ep* | sed -n '${{ matrix.video }}p') 30 2 ${{ matrix.part }}/7
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.video }}-${{ matrix.part }}", path: "out/*/chunks/*.mp4\nhistory.json", retention-days: 2 }
+  assembler:                              # 3. assemble, check, store the videos in Releases
+    needs: dessiner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack the studio the first time
-        run: |
-          git config user.name bonktiles-bot && git config user.email bot@users.noreply.github.com
-          if [ ! -f make.py ] && [ -f BonkTiles_studio.zip ]; then
-            unzip -q BonkTiles_studio.zip -d /tmp/s && rm -rf /tmp/s/bonktiles/.github && cp -r /tmp/s/bonktiles/. . && git rm -q --cached BonkTiles_studio.zip && rm BonkTiles_studio.zip
-            git add -A && git commit -qm "Studio installed" && git push
-          fi
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { name: plan, path: /tmp/plan }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "part-*", merge-multiple: true, path: /tmp/parts }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && npm install && pip install -r requirements.txt
-      - run: python learn.py
-      - name: Make 2 videos
-        run: |
-          for i in 1 2; do
-            python make.py; d=$(ls -d out/ep* | tail -1); n=$(basename $d)
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && npm install --silent && pip install -q -r requirements.txt
+      - run: |
+          git config user.name bonktiles-bot && git config user.email bot@users.noreply.github.com
+          cp -r /tmp/plan/out . && cp -r /tmp/parts/out .
+          for f in scores.json stats.json RAPPORT.md; do if [ -f /tmp/plan/$f ]; then cp /tmp/plan/$f . && git add $f; fi; done
+          for d in out/ep*; do
+            n=$(basename $d); python make.py --finish $d
             gh release create $n $d/video.mp4 --title "$n" --notes-file $d/youtube.txt
-            git add history.json; for f in scores.json stats.json RAPPORT.md; do [ -f $f ] && git add $f; done
-            git commit -qm "$n ready" && git pull -q --rebase && git push -q
+            git add history.json && git commit -qm "$n ready" && git pull -q --rebase && git push -q
           done
   publier:
     if: github.event.schedule == '42 11,12,15,16 * * *' || inputs.action == 'publier'

@@ -30,9 +30,16 @@ def write(p, d):
     with wave.open(f"{d}/music.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
     json.dump(ep, open(f"{d}/episode.json", "w"), indent=1); m = ep["meta"]; open(f"{d}/youtube.txt", "w").write(m["title"] + "\n\n" + m["description"] + "\n"); return ep
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--plan", type=int); ap.add_argument("--workers", default="2"); a = ap.parse_args(); h = json.load(open(HIST)) if os.path.exists(HIST) else []
+    ap = argparse.ArgumentParser(); ap.add_argument("--plan", type=int); ap.add_argument("--prepare", type=int); ap.add_argument("--finish"); ap.add_argument("--workers", default="2"); a = ap.parse_args(); h = json.load(open(HIST)) if os.path.exists(HIST) else []
     if a.plan:
         for _ in range(a.plan): p = plan(h); h.append(p); print(p["n"], p["title"], "|", " > ".join(p["worlds"]))
         sys.exit()
-    p = plan(h); d = f"out/ep{p['n']:03d}"; print(d, p); p['description'] = write(p, d)['meta']['description']; sp.run(["node", "render.mjs", d, "30", a.workers], check=True); check(d); p['ready'] = True; p['bytes'] = os.path.getsize(f'{d}/video.mp4'); h.append(p); json.dump(h, open(HIST, "w"), indent=1, ensure_ascii=False)
-    print("READY:", f"{d}/video.mp4")
+    def finish(p, d):
+        check(d); p['ready'] = True; p['bytes'] = os.path.getsize(f'{d}/video.mp4'); h.append(p); json.dump(h, open(HIST, "w"), indent=1, ensure_ascii=False); print("READY:", f"{d}/video.mp4")
+    if a.finish:                                   # 3rd step on GitHub: assemble the pieces rendered by several machines
+        d = a.finish; p = json.load(open(f"{d}/plan.json")); sp.run(["node", "render.mjs", d, "30", "1", "join"], check=True); finish(p, d); sys.exit()
+    q = list(h)
+    for _ in range(a.prepare or 1):                # 1st step on GitHub: write the song and the chart only
+        p = plan(q); q.append(p); d = f"out/ep{p['n']:03d}"; print(d, p); p['description'] = write(p, d)['meta']['description']; json.dump(p, open(f"{d}/plan.json", "w"), ensure_ascii=False)
+    if a.prepare: sys.exit()
+    sp.run(["node", "render.mjs", d, "30", a.workers], check=True); finish(p, d)
