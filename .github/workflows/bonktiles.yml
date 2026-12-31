@@ -55,8 +55,13 @@ jobs:
           for f in scores.json stats.json RAPPORT.md; do if [ -f /tmp/plan/$f ]; then cp /tmp/plan/$f . && git add $f; fi; done
           for d in out/ep*; do
             n=$(basename $d); python make.py --finish $d
-            gh release create $n $d/video.mp4 --title "$n" --notes-file $d/youtube.txt
-            git add history.json && git commit -qm "$n ready" && git pull -q --rebase && git push -q
+            ok=0
+            for t in 1 2 3 4 5; do          # GitHub sometimes answers with a temporary error: clean up and try again
+              if gh release create $n $d/video.mp4 --title "$n" --notes-file $d/youtube.txt; then ok=1; break; fi
+              sleep $((t * 20)); gh release delete $n --yes --cleanup-tag || true
+            done
+            [ $ok = 1 ]
+            git add history.json && git commit -qm "$n ready"; for t in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 15; done
           done
   publier:
     if: github.event.schedule == '42 11,12,15,16 * * *' || inputs.action == 'publier'
@@ -69,4 +74,4 @@ jobs:
           python3 publish.py ${{ inputs.action == 'publier' && '--now' || '' }}
           git config user.name bonktiles-bot && git config user.email bot@users.noreply.github.com
           git add history.json; [ -f feed.xml ] && git add feed.xml
-          git diff --cached --quiet || (git commit -qm "Published" && git pull -q --rebase && git push -q)
+          git diff --cached --quiet || (git commit -qm "Published"; for t in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 10; done)
