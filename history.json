@@ -151,5 +151,27 @@
   "description": "Beethoven's 5th, but your feet have to survive it.\n\nLevel 1: Two Feet\nLevel 2: Fake Tiles\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 140 to 196 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Symphony No. 5 (Beethoven), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #beethovens5th",
   "ready": true,
   "bytes": 49677998
+ },
+ {
+  "n": 10,
+  "song": "elise",
+  "seed": 380,
+  "end": "TRAPPED",
+  "title": "Watch the last tile closely 👀 (Fur Elise)",
+  "worlds": [
+   "arcade",
+   "space",
+   "prism",
+   "city"
+  ],
+  "words": [
+   "FEET ONLY",
+   "NO MERCY",
+   "KEEP HOLDING",
+   "FULL SPEED"
+  ],
+  "description": "Everyone knows this tune. Nobody survives this version.\n\nLevel 1: Feet Only\nLevel 2: No Mercy\nLevel 3: Keep Holding\nLevel 4: Full Speed\nSpeed: 134 to 190 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Für Elise (Beethoven), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #furelise",
+  "ready": true,
+  "bytes": 51908369
  }
 ]
