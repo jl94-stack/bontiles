@@ -80,5 +80,27 @@
   "description": "Avoid the red X. Hold the long ones. It gets FASTER.\n\nLevel 1: Two Feet\nLevel 2: Avoid Red\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 118 to 186 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: In the Hall of the Mountain King (Grieg), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #mountainking",
   "ready": true,
   "bytes": 55591342
+ },
+ {
+  "n": 7,
+  "song": "cancan",
+  "seed": 436,
+  "end": "TRAPPED",
+  "title": "The LAST tile is a trap 😭 (Can-Can)",
+  "worlds": [
+   "arcade",
+   "prism",
+   "stadium",
+   "city"
+  ],
+  "words": [
+   "RUN RUN",
+   "FAKE TILES",
+   "HOLD ON",
+   "FULL SPEED"
+  ],
+  "description": "The Can-Can never felt this stressful.\n\nLevel 1: Run Run\nLevel 2: Fake Tiles\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 128 to 190 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Can-Can (Offenbach), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #can-can",
+  "ready": true,
+  "bytes": 52815086
  }
 ]
