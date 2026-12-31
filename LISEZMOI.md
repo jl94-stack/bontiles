@@ -41,7 +41,7 @@ python3 make.py              # fabrique l'épisode suivant
 python3 make.py --plan 10    # montre les 10 prochains
 python3 song.py --song cancan --seed 12 --out out/test && node render.mjs out/test
 ```
-Morceaux : mountain, cancan, turkish, fifth, tell. Un autre `--seed` donne d'autres enchaînements et d'autres pièges.
+Morceaux : mountain, cancan, turkish, fifth, tell, elise, joy, ragtime, toreador, swan, bee, saints, cucaracha, nacht. Un autre `--seed` donne d'autres enchaînements et d'autres pièges.
 
 ## Ajouter une musique
 Dans `song.py`, écrivez la mélodie d'un morceau du domaine public (position, durée, note) et ajoutez-la à `SONGS`. Les pièges et les maintiens se créent tout seuls. C'est le meilleur moyen de garder la chaîne variée.

@@ -39,6 +39,52 @@ SONGS.update({
  "tell": dict(boss="apple", name="William Tell Overture (Rossini)", tag="William Tell", root=[52,52,52,47,52,52,52,52]*2, bars=wt()*2, bpm=(138,198), end="PERFECT", win=True, chord=(40,52,59,64,68,71,76), levels=[("stadium","RUN RUN"),("city","AVOID RED"),("space","HOLD IT"),("prism","LAST SPRINT")], title="I finally hit 100% 🏆 (William Tell)", hook="Full gallop. No mistakes allowed."),
 })
 SONGS["mountain"].update(tag="Mountain King", end="TRAPPED", chord=(35,47,59,62,66,71,74), title="The LAST tile is a trap 😭 (Mountain King)", hook="Avoid the red X. Hold the long ones. It gets FASTER.")
+
+def seq(*n):      # notes one after the other: "pitch" or (pitch, length); None = silence
+    o, i = [], 0
+    for x in n:
+        p, L = x if isinstance(x, tuple) else (x, 1)
+        if p is not None: o.append((i, L, p))
+        i += L
+    assert i == 8, (n, i); return o
+def tunes():
+    T = {}
+    # Beethoven, Fur Elise (1810)
+    E,Ds,D,C,B,A,Gs,e,c,F,G = 64,63,62,60,59,57,56,52,48,65,67
+    f1 = seq(E,Ds,E,Ds,E,B,D,C); f2 = seq((A,2),None,c+12-12,e,A,(B,2)); T["elise"] = [f1, f2, seq(None,e,Gs,B,(C,2),None,e), f1, f2, seq(None,e,C,B,(A,4)), seq(E,G,F,E,D,F,E,D), seq(C,E,D,C,(B,4))]
+    # Beethoven, Ode to Joy (1824)
+    C,D,E,F,G,Lg = 60,62,64,65,67,55
+    T["joy"] = [seq((E,2),(E,2),(F,2),(G,2)), seq((G,2),(F,2),(E,2),(D,2)), seq((C,2),(C,2),(D,2),(E,2)), seq((E,3),D,(D,4)), seq((D,2),(D,2),(E,2),(C,2)), seq((D,2),E,F,(E,2),(C,2)), seq((D,2),E,F,(E,2),(D,2)), seq((C,2),(D,2),(Lg,4))]
+    # Scott Joplin, The Entertainer (1902)
+    D,Ds,E,Fs,G,A,B,H,Dh,Dsh,Eh = 62,63,64,66,67,69,71,72,74,75,76; e1 = seq(E,(H,2),E,(H,2),E,H)
+    T["ragtime"] = [e1, seq((H,4),None,H,Dh,Dsh), seq(Eh,H,Dh,(Eh,2),B,(Dh,2)), seq((H,6),D,Ds), e1, seq((H,5),None,A,G), seq(Fs,A,H,(Eh,2),Dh,H,A), seq((Dh,6),D,Ds)]
+    # Bizet, Toreador (Carmen, 1875)
+    C,D,F,G,A,Bb,H,Dh = 60,62,65,67,69,70,72,74; t1 = seq((H,2),Dh,H,(A,2),(A,2)); t2 = seq(A,G,A,Bb,(A,4))
+    T["toreador"] = [t1, t2, seq((Bb,2),G,H,(A,4)), seq((F,2),D,G,(C,4)), seq((G,2),G,G,(Dh,2),(H,2)), seq(Bb,A,G,A,(Bb,4)), t1, t2]
+    # Tchaikovsky, Swan Lake (1877)
+    D,G,B,Cs,Dh,Eh,Fh = 62,67,71,73,74,76,78; w1 = seq((Fh,4),B,Cs,Dh,Eh); w2 = seq((Fh,3),Dh,(Fh,3),Dh); w3 = seq((Fh,3),B,Dh,B,G,Dh)
+    T["swan"] = [[(i, L, m - 12) for i, L, m in b] for b in [w1, w2, w3, seq((B,4),None,Eh,Dh,Cs), w1, w2, w3, seq((B,8))]]
+    # Rimsky-Korsakov, Flight of the Bumblebee (1900)
+    b1 = seq(64,63,62,61,62,61,60,59); b2 = seq(60,61,62,63,64,65,64,63); T["bee"] = [b1, b2, b1, b2, seq(64,63,62,61,60,65,64,63), seq(64,63,62,61,60,61,62,63), b1, b2]
+    # When the Saints Go Marching In (traditional)
+    C,D,E,F,G = 60,62,64,65,67; s1 = seq(None,C,E,F,(G,4)); T["saints"] = [s1, s1, seq(None,C,E,F,(G,2),(E,2)), seq((C,2),(E,2),(D,4)), seq(None,E,E,D,(C,3),C), seq((E,2),(G,2),G,(F,3)), seq(None,E,E,F,(G,2),(E,2)), seq((C,2),(D,2),(C,4))]
+    # La Cucaracha (traditional)
+    C,E,F,G,A,Bb,H,Dh = 60,64,65,67,69,70,72,74; k1 = seq(C,C,C,(F,2),(A,3)); k2 = seq(F,F,E,E,D,D,(C,2)); k3 = seq(C,C,C,(E,2),(G,3)); k4 = seq(H,Dh,H,Bb,A,G,(F,2)); T["cucaracha"] = [k1, k1, k2, k3, k3, k4, k1, k4]
+    # Mozart, Eine kleine Nachtmusik (1787)
+    D,Fs,G,A,B,H,Dh = 62,66,67,69,71,72,74; T["nacht"] = [seq((G,3),D,(G,3),D), seq(G,D,G,B,(Dh,4)), seq((H,3),A,(H,3),A), seq(H,A,Fs,A,(D,4)), seq((G,2),(G,3),B,A,G), seq(G,Fs,(Fs,3),A,H,Fs), seq(A,G,(G,3),B,A,G), seq(G,Fs,(Fs,2),(G,4))]
+    return T
+def add(key, name, tag, root, bpm, chord, hook, boss=None):
+    b = tunes()[key]; w = {"TRAPPED": "The LAST tile is a trap 😭"}
+    SONGS[key] = dict(name=name, tag=tag, root=root * 2, bars=b * 2, bpm=bpm, end="TRAPPED", chord=chord, levels=[("club","FEET ONLY"),("arcade","AVOID RED"),("city","HOLD IT"),("prism","GO CRAZY")], title=f"{w['TRAPPED']} ({tag})", hook=hook, boss=boss)
+add("elise", "Für Elise (Beethoven)", "Fur Elise", [45,45,40,45,45,45,48,40], (134,190), (33,45,57,60,64,69,72), "Everyone knows this tune. Nobody survives this version.")
+add("joy", "Ode to Joy (Beethoven)", "Ode to Joy", [48,43,48,43,43,48,43,43], (150,208), (36,48,60,64,67,72,76), "Pure joy... until the red tiles show up.")
+add("ragtime", "The Entertainer (Scott Joplin)", "The Entertainer", [48,48,43,48,48,48,50,43], (138,188), (36,48,60,64,67,72,76), "Old school tune. Brand new pain.", "duck")
+add("toreador", "Toreador Song from Carmen (Bizet)", "Toreador", [41,41,48,48,48,43,41,41], (134,190), (41,53,60,65,69,72,77), "Never show red to this one.", "bull")
+add("swan", "Swan Lake (Tchaikovsky)", "Swan Lake", [47,47,47,47,47,47,43,47], (136,192), (35,47,59,62,66,71,74), "Ballet, but with traps.", "swan")
+add("bee", "Flight of the Bumblebee (Rimsky-Korsakov)", "Bumblebee", [45,45,45,45,45,40,45,40], (146,204), (33,45,57,60,64,69,72), "You know how fast this one gets. Good luck.", "bee")
+add("saints", "When the Saints Go Marching In (traditional)", "The Saints", [48,48,48,43,48,41,48,48], (140,196), (36,48,60,64,67,72,76), "Impossible not to tap your feet.", "duck")
+add("cucaracha", "La Cucaracha (traditional)", "La Cucaracha", [41,41,48,48,48,41,41,41], (134,190), (41,53,60,65,69,72,77), "You will hum this all day. Sorry.")
+add("nacht", "Eine kleine Nachtmusik (Mozart)", "Mozart", [43,43,50,50,43,50,43,43], (138,194), (43,55,62,67,71,74,79), "Mozart goes electro.", "wig")
 def autochart(G, bp, seed):
     """Writes a playable chart from the melody: new patterns, holds, traps and switches for every seed."""
     R = random.Random(seed); nb = len(G["bars"]); rows = [[["."] * 8 for _b in range(nb)] for _f in "LR"]; free = [0, 0]; last = 1; prevm = None; N = [set(), set()]; busy = [set(), set()]

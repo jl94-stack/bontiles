@@ -70,7 +70,7 @@ function draw3D(t, wi) {
     if (it.hd) { const y = 2.02 + .06 * Math.sin(bt * 3.14 + it.sd * 6); if (dt < 0) { o.position.y = y; o.rotation.set(0, Math.sin(t * 3 + it.sd * 9) * .35, .15 * Math.sin(t * 5 + it.sd * 6)); o.scale.setScalar((1 + .08 * p) * far * 1.05); const h = it.halo; h.visible = true; h.position.set(n.x, y, zz - .1); h.rotation.z = t; h.scale.setScalar(1 + .12 * p); } else { const a = dt; o.visible = a < 1.1; const sd = it.sd * 2 - 1; o.position.set(n.x + sd * 7 * a, y + 9 * a - 9 * a * a, ZH - .1 - 19 * a); o.rotation.set(-a * 14, a * 9 * sd, a * 6); const sq = Math.exp(-a * 22); o.scale.set(1.05 + .5 * sq, 1.05 + .4 * sq, 1.05 - .6 * sq); } }
     else if (SO) { o.visible = it.trap || it.miss || dt < (n.hold || .02); it.K.place(t, zz, n.hold ? z({ t: n.t + n.hold }) : zz, ZH, p, fall, press); }
     else if (it.hit) { if (dt >= 0) { const a = clamp(dt / .1); o.position.y = -.13 * Math.sin(Math.min(1, dt / .05) * 1.57) * (1 - a * .3); o.scale.set(1 + .12 * (1 - a), 1, 1 + .12 * (1 - a)); } else o.position.y = .03 * p; } }
-  if (boss) { boss.T.visible = wi === 0 || wi === NSEC - 1; boss.update(Math.max(0, t), D, p, bt, wi === NSEC - 1); }
+  if (boss) { boss.T.visible = (wi === 0 || wi === NSEC - 1) && !['cave', 'lava'].includes(SEC[wi].world); boss.update(Math.max(0, t), D, p, bt, wi === NSEC - 1); }
   // big button
   btn.visible = !SO && t > press - 5 && t < press + .5 && wi === NSEC - 1; btn.position.set(0, fall ? -.0 - 20 * Math.max(0, fall - .1) ** 2 : 0, z({ t: press }) - .15); sign.position.set(fall * 6, fall * 26, -fall * 14); sign.rotation.set(-fall * 5, 0, fall * 8); dome.position.y = fall ? -.22 * Math.min(1, fall / .04) : .015 * Math.sin(t * 40); 
   // bursts
