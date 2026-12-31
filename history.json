@@ -107,5 +107,27 @@
   "description": "The Can-Can never felt this stressful.\n\nLevel 1: Run Run\nLevel 2: Fake Tiles\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 128 to 190 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Can-Can (Offenbach), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #can-can",
   "ready": true,
   "bytes": 52815086
+ },
+ {
+  "n": 8,
+  "song": "turkish",
+  "seed": 126,
+  "end": "PERFECT",
+  "title": "I finally hit 100% 🏆 (Turkish March)",
+  "worlds": [
+   "space",
+   "prism",
+   "arcade",
+   "club"
+  ],
+  "words": [
+   "RUN RUN",
+   "FAKE TILES",
+   "HOLD IT",
+   "GO CRAZY"
+  ],
+  "description": "If Mozart designed a rhythm game.\n\nLevel 1: Run Run\nLevel 2: Fake Tiles\nLevel 3: Hold It\nLevel 4: Go Crazy\nSpeed: 138 to 192 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Turkish March (Mozart), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #turkishmarch",
+  "ready": true,
+  "bytes": 50343634
  }
 ]
