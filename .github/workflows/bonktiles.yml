@@ -1,0 +1,51 @@
+name: BonkTiles
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: "Que faire ?", type: choice, options: [fabriquer, publier], default: fabriquer }
+  schedule:
+    - cron: "23 1 * * *"               # every night: make 2 videos
+    - cron: "42 11,12,15,16 * * *"     # 14:00 and 18:00 in Paris, summer and winter
+permissions: { contents: write }
+jobs:
+  fabriquer:
+    if: github.event.schedule == '23 1 * * *' || inputs.action == 'fabriquer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    concurrency: { group: fabriquer }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the studio the first time
+        run: |
+          git config user.name bonktiles-bot && git config user.email bot@users.noreply.github.com
+          if [ ! -f make.py ] && [ -f BonkTiles_studio.zip ]; then
+            unzip -q BonkTiles_studio.zip -d /tmp/s && rm -rf /tmp/s/bonktiles/.github && cp -r /tmp/s/bonktiles/. . && git rm -q --cached BonkTiles_studio.zip && rm BonkTiles_studio.zip
+            git add -A && git commit -qm "Studio installed" && git push
+          fi
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && npm install && pip install -r requirements.txt
+      - run: python learn.py
+      - name: Make 2 videos
+        run: |
+          for i in 1 2; do
+            python make.py; d=$(ls -d out/ep* | tail -1); n=$(basename $d)
+            gh release create $n $d/video.mp4 --title "$n" --notes-file $d/youtube.txt
+            git add history.json; for f in scores.json stats.json RAPPORT.md; do [ -f $f ] && git add $f; done
+            git commit -qm "$n ready" && git pull -q --rebase && git push -q
+          done
+  publier:
+    if: github.event.schedule == '42 11,12,15,16 * * *' || inputs.action == 'publier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: publier }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 publish.py ${{ inputs.action == 'publier' && '--now' || '' }}
+          git config user.name bonktiles-bot && git config user.email bot@users.noreply.github.com
+          git add history.json; [ -f feed.xml ] && git add feed.xml
+          git diff --cached --quiet || (git commit -qm "Published" && git pull -q --rebase && git push -q)

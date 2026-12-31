@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""One command = one new FEET ONLY episode: famous tune -> new chart, traps and worlds -> 3D render -> checks -> title + description -> delivery.
+python3 make.py              make the next episode
+python3 make.py --plan 10    list the next 10 episodes, render nothing"""
+import argparse, json, os, random, re, subprocess as sp, sys, wave
+from song import SONGS, make_ok, SR
+HIST = "history.json"
+OPEN = ["club", "city", "stadium", "space", "cave", "arcade"]; MID = ["club", "arcade", "city", "stadium", "space", "prism", "cave"]; LAST = {"mountain": ["lava"], "fifth": ["lava"]}
+ENDS = {"TRAPPED": ["The LAST tile is a trap 😭 ({s})", "Don't trust the last tile 💀 ({s})", "I fell for it at 99% 😭 ({s})"], "MISSED": ["I was SO close 😭 99% ({s})", "One tile away from 100% 💔 ({s})", "Why did I miss THAT one 😭 ({s})"], "PERFECT": ["I finally hit 100% 🏆 ({s})", "100% with no mistakes 😳 ({s})", "Clean run, all 4 levels 🏆 ({s})"]}
+WORDS = [["FEET ONLY", "TWO FEET", "RUN RUN"], ["AVOID RED", "FAKE TILES", "NO MERCY"], ["HOLD IT", "HOLD ON", "KEEP HOLDING"], ["GO CRAZY", "FULL SPEED", "LAST SPRINT"]]
+def load_scores(): return json.load(open("scores.json")) if os.path.exists("scores.json") else {}
+def plan(h, sc=None):
+    import math
+    sc = load_scores() if sc is None else sc; w = lambda f, k: math.exp(1.6 * sc.get(f, {}).get(k, {}).get("gain", 0))      # better results = picked more often, nothing ever disappears
+    n = len(h) + 1; R = random.Random(n * 7919); used = [x["song"] for x in h]; keys = list(SONGS); recent = used[-2:]
+    if sc.get("song"): c = [k for k in keys if k not in recent]; key = R.choices(c, [w("song", k) for k in c])[0]
+    else: key = min(keys, key=lambda k: (used.count(k), max([i for i, x in enumerate(used) if x == k], default=-1)))
+    lastend = h[-1]["end"] if h else ""; ends = [e for e in ENDS if e != lastend]; end = R.choices(ends, [w('end', e) for e in ends])[0]; titles = [t.format(s=SONGS[key]["tag"]) for t in ENDS[end]]; old = {x["title"] for x in h}; title = next((t for t in titles if t not in old), f"{titles[0]} #{sum(x['song'] == key for x in h) + 1}")
+    fs = [x for x in OPEN if not h or x != h[-1]["worlds"][0]]; first = R.choices(fs, [w('first', x) for x in fs])[0]; fin = R.choice(LAST.get(key, ["prism", "space", "city", "club"])); mid = R.sample([x for x in MID if x not in (first, fin)], 2); fin = fin if fin != first else "prism"
+    return dict(n=n, song=key, seed=R.randrange(2, 900), end=end, title=title, worlds=[first, *mid, fin], words=[R.choice(x) for x in WORDS])
+def check(d):
+    p = json.loads(sp.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,duration", "-of", "json", f"{d}/video.mp4"]))["streams"]; v = next(s for s in p if s["codec_type"] == "video"); a = next(s for s in p if s["codec_type"] == "audio"); e = []
+    if (v["width"], v["height"]) != (1080, 1920): e.append("size")
+    if not 15 <= float(v["duration"]) <= 59: e.append("duration")
+    if abs(float(v["duration"]) - float(a["duration"])) > .12: e.append("audio length")
+    if "black_start" in sp.run(["ffmpeg", "-i", f"{d}/video.mp4", "-vf", "blackdetect=d=0.1:pix_th=0.05", "-an", "-f", "null", "-"], capture_output=True, text=True).stderr: e.append("black frames")
+    if e: sys.exit("CHECK FAILED: " + ", ".join(e))
+def write(p, d):
+    x, ep = make_ok(p["song"], p["seed"], dict(levels=list(zip(p["worlds"], p["words"])), end=p["end"], win=p["end"] == "PERFECT", title=p["title"])); os.makedirs(d, exist_ok=True)
+    with wave.open(f"{d}/music.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.T * 32767).astype("<i2").tobytes())
+    json.dump(ep, open(f"{d}/episode.json", "w"), indent=1); m = ep["meta"]; open(f"{d}/youtube.txt", "w").write(m["title"] + "\n\n" + m["description"] + "\n"); return ep
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--plan", type=int); ap.add_argument("--workers", default="2"); a = ap.parse_args(); h = json.load(open(HIST)) if os.path.exists(HIST) else []
+    if a.plan:
+        for _ in range(a.plan): p = plan(h); h.append(p); print(p["n"], p["title"], "|", " > ".join(p["worlds"]))
+        sys.exit()
+    p = plan(h); d = f"out/ep{p['n']:03d}"; print(d, p); p['description'] = write(p, d)['meta']['description']; sp.run(["node", "render.mjs", d, "30", a.workers], check=True); check(d); p['ready'] = True; p['bytes'] = os.path.getsize(f'{d}/video.mp4'); h.append(p); json.dump(h, open(HIST, "w"), indent=1, ensure_ascii=False)
+    print("READY:", f"{d}/video.mp4")

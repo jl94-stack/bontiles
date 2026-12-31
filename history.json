@@ -1,0 +1,62 @@
+[
+ {
+  "n": 1,
+  "song": "mountain",
+  "end": "TRAPPED",
+  "title": "The LAST tile is a trap 😭 (Mountain King)",
+  "worlds": [
+   "cave",
+   "club",
+   "city",
+   "lava"
+  ]
+ },
+ {
+  "n": 2,
+  "song": "cancan",
+  "end": "MISSED",
+  "title": "I was SO close 😭 99% (Can-Can)",
+  "worlds": [
+   "club",
+   "arcade",
+   "stadium",
+   "prism"
+  ]
+ },
+ {
+  "n": 3,
+  "song": "turkish",
+  "end": "TRAPPED",
+  "title": "Mozart made this level impossible 💀 (Turkish March)",
+  "worlds": [
+   "city",
+   "prism",
+   "arcade",
+   "space"
+  ]
+ },
+ {
+  "n": 4,
+  "song": "fifth",
+  "end": "TRAPPED",
+  "title": "DUN DUN DUN DUUUN 😳 wait for the boss (Beethoven's 5th)",
+  "worlds": [
+   "city",
+   "space",
+   "club",
+   "lava"
+  ]
+ },
+ {
+  "n": 5,
+  "song": "tell",
+  "end": "PERFECT",
+  "title": "I finally hit 100% 🏆 (William Tell)",
+  "worlds": [
+   "stadium",
+   "city",
+   "space",
+   "prism"
+  ]
+ }
+]
