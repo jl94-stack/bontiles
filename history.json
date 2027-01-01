@@ -205,5 +205,27 @@
   "description": "Pure joy... until the red tiles show up.\n\nLevel 1: Run Run\nLevel 2: Avoid Red\nLevel 3: Hold It\nLevel 4: Last Sprint\nSpeed: 150 to 208 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Ode to Joy (Beethoven), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #odetojoy",
   "ready": true,
   "bytes": 46965791
+ },
+ {
+  "n": 12,
+  "song": "ragtime",
+  "seed": 892,
+  "end": "TRAPPED",
+  "title": "Don't trust the last tile 💀 (The Entertainer)",
+  "worlds": [
+   "space",
+   "arcade",
+   "stadium",
+   "club"
+  ],
+  "words": [
+   "RUN RUN",
+   "FAKE TILES",
+   "HOLD ON",
+   "FULL SPEED"
+  ],
+  "description": "Old school tune. Brand new pain.\n\nLevel 1: Run Run\nLevel 2: Fake Tiles\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 138 to 188 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: The Entertainer (Scott Joplin), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #theentertainer",
+  "ready": true,
+  "bytes": 50895988
  }
 ]
