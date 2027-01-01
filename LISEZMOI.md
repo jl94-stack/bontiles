@@ -47,3 +47,7 @@ Morceaux : mountain, cancan, turkish, fifth, tell, elise, joy, ragtime, toreador
 Dans `song.py`, écrivez la mélodie d'un morceau du domaine public (position, durée, note) et ajoutez-la à `SONGS`. Les pièges et les maintiens se créent tout seuls. C'est le meilleur moyen de garder la chaîne variée.
 
 Musique, modèles 3D et décors sont générés par ce code. Police : Lilita One (OFL). Moteur 3D : three.js (MIT). `episode.py` et `solo.py` sont les anciens formats.
+
+## Classique et pop
+
+Une vidéo sur deux est pop (musiques originales écrites pour la chaîne, ou airs célèbres en version pop). La classique sort vers 14h, la pop vers 18h. `RAPPORT.md` compare les deux styles.

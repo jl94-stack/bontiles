@@ -4,7 +4,7 @@ The channel ID (UC...) goes in chaine.txt. Writes stats.json, scores.json (used 
 python3 learn.py            python3 learn.py --demo   (invented numbers, only to test)"""
 import datetime as dt, json, math, os, random, re, sys, urllib.request, xml.etree.ElementTree as ET
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
-FEATS = {"song": "Musique", "end": "Fin", "first": "Premier décor", "slot": "Heure"}
+FEATS = {"style": "Style", "song": "Musique", "end": "Fin", "first": "Premier décor", "slot": "Heure"}
 NS = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/", "y": "http://www.youtube.com/xml/schemas/2015"}
 def parse(xml):
     out = {}
@@ -18,7 +18,7 @@ def fetch(cid):   # the feed only lists the 15 latest videos: older numbers are 
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     for v in old.values(): v.setdefault("seen", now)
     json.dump(old, open("stats.json", "w"), indent=1, ensure_ascii=False); return list(old.values())
-def feats(h): return {"song": h["song"], "end": h["end"], "first": h["worlds"][0], "slot": {"14": "14h", "18": "18h"}.get((h.get("posted") or {}).get("slot"))}
+def feats(h): return {"style": h.get("style", "classic"), "song": h["song"], "end": h["end"], "first": h["worlds"][0], "slot": {"14": "14h", "18": "18h"}.get((h.get("posted") or {}).get("slot"))}
 def score(hist, vids, now):
     by = {norm(v["title"]): v for v in vids}; rows = []
     for h in hist:

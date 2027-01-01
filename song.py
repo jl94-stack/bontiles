@@ -85,6 +85,48 @@ add("bee", "Flight of the Bumblebee (Rimsky-Korsakov)", "Bumblebee", [45,45,45,4
 add("saints", "When the Saints Go Marching In (traditional)", "The Saints", [48,48,48,43,48,41,48,48], (140,196), (36,48,60,64,67,72,76), "Impossible not to tap your feet.", "duck")
 add("cucaracha", "La Cucaracha (traditional)", "La Cucaracha", [41,41,48,48,48,41,41,41], (134,190), (41,53,60,65,69,72,77), "You will hum this all day. Sorry.")
 add("nacht", "Eine kleine Nachtmusik (Mozart)", "Mozart", [43,43,50,50,43,50,43,43], (138,194), (43,55,62,67,71,74,79), "Mozart goes electro.", "wig")
+# ---------- pop: original songs written for the channel, plus three famous tunes in a pop arrangement ----------
+def TRI(root, q="M"): return [root, root + (4 if q == "M" else 3), root + 7]
+def pops():
+    T = {}; C,Dm,Em,F,G,Am = TRI(60),TRI(62,"m"),TRI(64,"m"),TRI(65),TRI(55),TRI(57,"m"); Bb, D = TRI(58), TRI(62)
+    a = seq((67,2),67,(69,2),67,(64,2)); T["sugar"] = ([a, seq((62,2),62,(64,2),62,(59,2)), seq(60,64,(69,2),67,64,(60,2)), seq(65,65,(69,2),(67,4)), a, seq((71,2),71,(74,2),71,(67,2)), seq(72,71,(69,2),67,(64,3)), seq(65,67,(69,2),(67,4))], [C,G,Am,F]*2)
+    a = seq(None,69,69,72,(71,2),(69,2)); T["crush"] = ([a, seq(None,65,65,69,(67,2),(65,2)), seq(None,64,67,72,(71,2),(67,2)), seq((62,3),(67,3),(71,2)), a, seq(None,69,69,72,(74,2),(72,2)), seq((76,3),(72,3),(67,2)), seq((74,2),(71,2),(67,4))], [Am,F,C,G]*2)
+    T["jelly"] = ([seq(69,69,(72,2),69,69,(65,2)), seq(67,67,(72,2),67,67,(64,2)), seq(69,69,(74,2),(72,2),(69,2)), seq((70,3),(69,3),(67,2)), seq(72,72,(77,2),72,72,(69,2)), seq(72,72,(76,2),72,72,(67,2)), seq((74,2),72,69,(65,2),(69,2)), seq((70,2),(72,2),(74,4))], [F,C,Dm,Bb]*2)
+    a = seq((71,3),(74,3),(71,2)); T["bounce"] = ([a, seq(69,69,None,69,(66,2),(62,2)), seq((67,3),(71,3),(67,2)), seq(64,64,None,67,(64,4)), a, seq(69,71,(74,2),(69,4)), seq((76,2),74,71,(67,2),(71,2)), seq((72,2),(71,2),(67,4))], [G,D,Em,C]*2)
+    K = tunes(); T["joy_pop"] = (K["joy"], [C,G,C,G,G,G,G,C]); T["saints_pop"] = (K["saints"], [C,C,C,G,C,F,C,C]); T["cucaracha_pop"] = (K["cucaracha"], [F,F,C,C,C,F,C,F]); return T
+def addpop(key, name, tag, bpm, hook, boss):
+    b, ch = pops()[key]; rt = [c[0] - 12 if c[0] - 12 <= 52 else c[0] - 24 for c in ch]; c0 = ch[-1] if key.endswith("_pop") else ch[0]
+    SONGS[key] = dict(name=name, tag=tag, style="pop", pop=ch * 2, root=rt * 2, bars=b * 2, bpm=bpm, end="MISSED", chord=(c0[0] - 24, c0[0] - 12, *c0, c0[0] + 12), levels=[("candy","FEET ONLY"),("club","AVOID RED"),("prism","HOLD IT"),("candy","FULL SPEED")], title=f"This beat gets stuck in your head 🎶 ({tag})", hook=hook, boss=boss)
+addpop("sugar", "Sugar Steps (original song)", "Sugar Steps", (118,142), "The sweetest song. The meanest tiles.", "star")
+addpop("crush", "Neon Crush (original song)", "Neon Crush", (120,146), "Late night pop. Red tiles everywhere.", "star")
+addpop("jelly", "Jelly Heart (original song)", "Jelly Heart", (122,146), "Cute song, zero mercy.", "star")
+addpop("bounce", "Summer Bounce (original song)", "Summer Bounce", (118,144), "Your new summer song. If you survive it.", "star")
+addpop("joy_pop", "Ode to Joy, pop version (Beethoven)", "Ode to Joy Pop", (126,150), "Beethoven just dropped a pop hit.", "wig")
+addpop("saints_pop", "When the Saints Go Marching In, pop version (traditional)", "The Saints Pop", (122,148), "A classic, but make it pop.", "duck")
+addpop("cucaracha_pop", "La Cucaracha, pop version (traditional)", "La Cucaracha Pop", (120,146), "You know it. Your feet know it too.", "star")
+def voice(f, n, v):    # sung "ah / oh / eh" made from scratch: a buzzy source through three vowel resonances
+    t = np.arange(n) / SR; fr = f * (1 + .011 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t / .18, 0, 1) - .05 * np.exp(-t * 45)); src = sum(np.sin(2 * np.pi * k * np.cumsum(fr) / SR) / k ** .85 for k in range(1, int(min(28, 9000 / f)) + 1))
+    F = {"ah": (820, 1230, 2700), "oh": (520, 920, 2500), "eh": (580, 1850, 2600)}[v]; return sum(g * flt(src, [c * .86, c * 1.16], "band", 1) for c, g in zip(F, (1, .75, .35))) + .12 * src
+def snap(rng): n = int(.12 * SR); t = np.arange(n) / SR; return flt(rng.normal(0, 1, n), [1700, 4200], "band") * np.exp(-t * 60) * 1.3
+def pop_bar(M, rng, kicks, K, KB, G, b, S, t0, s):
+    ch = G["pop"][b]; rt = G["root"][b]
+    for k, (i, L, m) in enumerate(G["bars"][b]):       # the hook: sung, doubled by a bright pluck, then by a big synth
+        t = t0 + i * s; n = int(min(1.0, L * s * .95) * SR); u = np.arange(n) / SR; v = ("ah", "oh", "eh", "ah")[(k + b) % 4]
+        M.add("lead", t, voice(hz(m), n, v) * adsr(n, .012, .25, .7, .05), .52); M.add("lead", t, voice(hz(m + 12), n, v) * adsr(n, .02, .2, .6, .05), .16 + .05 * S, .3)
+        M.add("lead", t, (np.sin(2 * np.pi * hz(m + 12) * u) + .35 * np.sin(2 * np.pi * hz(m + 24) * u) + .2 * square(hz(m + 12), n)) * adsr(n, .002, .16, .12, .03), .5)
+        if S >= 1: M.add("lead", t, flt(supersaw(hz(m), n, rng, 7, .011), 4200 + 800 * S) * adsr(n, .005, .2, .5, .04), .22 + .09 * S)
+    for i, L in ((0, 3), (3, 3), (6, 2)) if S != 2 else ((0, 1), (2, 1), (3, 1), (5, 1), (6, 1)):       # syncopated chords
+        n = int(L * s * .92 * SR); 
+        for m in (*ch, ch[0] + 12): M.add("pad", t0 + i * s, flt(supersaw(hz(m), n, rng, 7, .012), 2200 + 1300 * S) * adsr(n, .006, .25, .55, .05), .12 + .025 * S)
+    for i in range(8):
+        t = t0 + i * s; n = int(s * .85 * SR); f = hz(rt + (12 if i in (3, 6) else 0)); u = np.arange(n) / SR
+        if i in ((0, 3, 6) if S == 0 else (0, 2, 3, 4, 6, 7)): M.add("bass", t, np.tanh(1.3 * (flt(saw(f, n), 520 + 250 * S) * adsr(n, .004, .12, .6, .03) + np.sin(2 * np.pi * f * u) * adsr(n, .004, .3, .75, .03))), .5)
+        if i % 2 == 0:
+            if S or i % 4 == 0: M.add("drum", t, K if S else KB, 1 if S else .8)
+            kicks.append(t)
+            if i % 4 == 2: M.add("drum", t, snap(rng), .9); (S and M.add("drum", t, clap(rng, S > 1), .75))
+        else: M.add("drum", t, hat(rng, S > 0), .26)
+        M.add("drum", t + s / 2, hat(rng), .13 + .03 * S, .3)
 def autochart(G, bp, seed):
     """Writes a playable chart from the melody: new patterns, holds, traps and switches for every seed."""
     R = random.Random(seed); nb = len(G["bars"]); rows = [[["."] * 8 for _b in range(nb)] for _f in "LR"]; free = [0, 0]; last = 1; prevm = None; N = [set(), set()]; busy = [set(), set()]
@@ -158,25 +200,27 @@ def make(key, seed=1, over=None):
         if S["i"] < 3: M.add("fx", S["t1"] - 4 * e8[4 * S["i"] + 3], riser(rng, 4 * e8[4 * S["i"] + 3]), .28)
     for b in range(nb):
         S = b // 4; s = e8[b]; rt = G["root"][b]
-        for i, L, m in G["bars"][b]:
-            t = T0[b] + i * s; n = int(min(.9, L * s * .93) * SR); u = np.arange(n) / SR
-            pz = (square(hz(m), n) * .5 + saw(hz(m), n) * .5 + .7 * np.sin(2 * np.pi * hz(m) * u)) * adsr(n, .002, .09, .12 if L < 2 else .3, .02); M.add("lead", t, flt(pz, 2600 + 900 * S), .95 if S < 2 else .6); M.add("lead", t, (square(hz(m + 12), n) * .4 + np.sin(2 * np.pi * hz(m + 12) * u)) * adsr(n, .002, .12, .15, .02), .42 if S == 0 else .2)      # pizzicato, low + octave
-            if S >= 1: M.add("lead", t, flt(supersaw(hz(m + 12), n, rng, 5, .009), 3800 + 900 * S) * adsr(n, .004, .16, .5, .03), .42 + .08 * S)
-            if S >= 2: M.add("lead", t, square(hz(m + 24), n) * adsr(n, .002, .06, .12, .02), .2)
-            if S == 3: M.add("lead", t, flt(supersaw(hz(m), n, rng, 5, .013), 3000) * adsr(n, .008, .2, .6, .03), .5)
-        for i in range(8):
-            t = T0[b] + i * s
-            if i % 2 == 0: 
-                if S == 0 and i % 4: M.add("drum", t, K, .45); kicks.append(t)
-                else: M.add("drum", t, K if S else KB, 1 if S else .75); kicks.append(t)
-                if S and i % 4 == 2: M.add("drum", t, clap(rng, S > 1), .8)
-            else:
-                M.add("drum", t, hat(rng, S > 0), .3 if S else .2); n = int(s * .8 * SR)
-                for iv in (24, 31): M.add("pad", t, flt(supersaw(hz(rt + iv), n, rng, 5, .01), 2400 + 900 * S) * adsr(n, .004, .08, .2, .03), .13 + .03 * S)     # off-beat chord
-            if S >= 2: M.add("drum", t + s / 2, hat(rng), .2)
-            if S == 3 and i in (3, 7): M.add("drum", t + s / 2, K, .6)
-            n = int(s * (.9 if S else .7) * SR); f = hz(rt - 12 + (12 if (S and i % 2) else 0)); u = np.arange(n) / SR
-            if S or i % 2 == 0: M.add("bass", t, np.tanh(1.5 * flt(saw(f, n) + .5 * square(f, n), 480 + 330 * S) * adsr(n, .003, .1, .6, .02) + .8 * np.sin(2 * np.pi * f * u) * adsr(n, .003, .3, .7, .02)), .5)
+        if G.get("pop"): pop_bar(M, rng, kicks, K, KB, G, b, S, T0[b], s)
+        else:
+            for i, L, m in G["bars"][b]:
+                t = T0[b] + i * s; n = int(min(.9, L * s * .93) * SR); u = np.arange(n) / SR
+                pz = (square(hz(m), n) * .5 + saw(hz(m), n) * .5 + .7 * np.sin(2 * np.pi * hz(m) * u)) * adsr(n, .002, .09, .12 if L < 2 else .3, .02); M.add("lead", t, flt(pz, 2600 + 900 * S), .95 if S < 2 else .6); M.add("lead", t, (square(hz(m + 12), n) * .4 + np.sin(2 * np.pi * hz(m + 12) * u)) * adsr(n, .002, .12, .15, .02), .42 if S == 0 else .2)      # pizzicato, low + octave
+                if S >= 1: M.add("lead", t, flt(supersaw(hz(m + 12), n, rng, 5, .009), 3800 + 900 * S) * adsr(n, .004, .16, .5, .03), .42 + .08 * S)
+                if S >= 2: M.add("lead", t, square(hz(m + 24), n) * adsr(n, .002, .06, .12, .02), .2)
+                if S == 3: M.add("lead", t, flt(supersaw(hz(m), n, rng, 5, .013), 3000) * adsr(n, .008, .2, .6, .03), .5)
+            for i in range(8):
+                t = T0[b] + i * s
+                if i % 2 == 0: 
+                    if S == 0 and i % 4: M.add("drum", t, K, .45); kicks.append(t)
+                    else: M.add("drum", t, K if S else KB, 1 if S else .75); kicks.append(t)
+                    if S and i % 4 == 2: M.add("drum", t, clap(rng, S > 1), .8)
+                else:
+                    M.add("drum", t, hat(rng, S > 0), .3 if S else .2); n = int(s * .8 * SR)
+                    for iv in (24, 31): M.add("pad", t, flt(supersaw(hz(rt + iv), n, rng, 5, .01), 2400 + 900 * S) * adsr(n, .004, .08, .2, .03), .13 + .03 * S)     # off-beat chord
+                if S >= 2: M.add("drum", t + s / 2, hat(rng), .2)
+                if S == 3 and i in (3, 7): M.add("drum", t + s / 2, K, .6)
+                n = int(s * (.9 if S else .7) * SR); f = hz(rt - 12 + (12 if (S and i % 2) else 0)); u = np.arange(n) / SR
+                if S or i % 2 == 0: M.add("bass", t, np.tanh(1.5 * flt(saw(f, n) + .5 * square(f, n), 480 + 330 * S) * adsr(n, .003, .1, .6, .02) + .8 * np.sin(2 * np.pi * f * u) * adsr(n, .003, .3, .7, .02)), .5)
         if b % 4 == 3 and S < 3:
             for h in range(8): M.add("drum", T0[b] + (4 + h / 2) * s, clap(rng), .12 + .06 * h)
     for i in (0, 2):     # the famous final hits
@@ -193,8 +237,8 @@ def make(key, seed=1, over=None):
     mus = np.stack([flt(c, 28, "high") for c in mus]); tail = mus[:, n:].copy(); mus = mus[:, :n]; mus[:, :tail.shape[1]] += tail; mus = np.tanh(1.1 * mus / np.percentile(np.abs(mus), 99.6)) * .74
     alln = sorted(notes + traps, key=lambda k: k["t"])
     lv = "\n".join(f"Level {i + 1}: {t.title()}" for i, (w, t) in enumerate(G["levels"])); h = G["tag"].lower().replace("'", "").replace(" ", "")
-    meta = dict(title=G["title"], description=f"{G['hook']}\n\n{lv}\nSpeed: {round(lo)} to {round(hi)} BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: {G['name']}, arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #{h}", tags=["rhythm game", "feet only", "tiles", "music game", "satisfying", "shorts", G["tag"], G["name"]], categoryId="20", madeForKids=False)
-    return mus, dict(mode="soles", song=G["name"], end=G["end"], win=bool(G.get("win")), boss=G.get("boss"), bpm=[round(lo), round(hi)], seed=seed, dur=dur, press=press, sections=secs, notes=[n for n in alln if not n.get("trap")], traps=[n for n in alln if n.get("trap")], kicks=sorted(set(kicks)), beats=beats, meta=meta)
+    meta = dict(title=G["title"], description=f"{G['hook']}\n\n{lv}\nSpeed: {round(lo)} to {round(hi)} BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: {G['name']}, {'written' if 'original' in G['name'] else 'arranged'} and performed by BonkTiles.\n\n#shorts #rhythmgame #{'popmusic' if G.get('pop') else h}", tags=["rhythm game", "feet only", "tiles", "music game", "satisfying", "shorts", G["tag"], G["name"]], categoryId="20", madeForKids=False)
+    return mus, dict(mode="soles", song=G["name"], end=G["end"], win=bool(G.get("win")), boss=G.get("boss"), style=G.get("style", "classic"), bpm=[round(lo), round(hi)], seed=seed, dur=dur, press=press, sections=secs, notes=[n for n in alln if not n.get("trap")], traps=[n for n in alln if n.get("trap")], kicks=sorted(set(kicks)), beats=beats, meta=meta)
 def make_ok(key, seed, over=None):
     """Same song + same seed = same episode; if a chart breaks a rule, move on to the next variation."""
     for k in range(60):

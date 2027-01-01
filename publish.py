@@ -9,7 +9,7 @@ def slot(n): m = n.hour * 60 + n.minute; return "14" if 13 * 60 + 30 <= m < 17 *
 def pick(h, n, now=False):
     s = "test" if now else slot(n); day = n.date().isoformat()
     if not s or not now and any((x.get("posted") or {}).get("day") == day and x["posted"]["slot"] == s for x in h): return None
-    e = next((x for x in h if x.get("ready") and not x.get("posted")), None); return e and (e, dict(day=day, slot=s, at=n.isoformat()))
+    W = [x for x in h if x.get("ready") and not x.get("posted")]; want = {"14": "classic", "18": "pop"}.get(s); e = next((x for x in W if x.get("style", "classic") == want), W[0] if W else None); return e and (e, dict(day=day, slot=s, at=n.isoformat()))
 def feed(h, repo):
     it = []
     for e in sorted([x for x in h if x.get("posted") and x.get("ready")], key=lambda x: -x["n"])[:15]:

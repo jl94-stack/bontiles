@@ -12,16 +12,18 @@ ENDS = {
  "PERFECT": ["I finally hit 100% 🏆 ({s})", "100% with no mistakes 😳 ({s})", "Clean run, all 4 levels 🏆 ({s})", "{s} but I dodge EVERY trap 🔥", "Can your feet do this? 🦶 ({s})", "Most satisfying run so far 😌 ({s})", "{s} at full speed, zero miss ⚡"]}
 WORDS = [["FEET ONLY", "TWO FEET", "RUN RUN"], ["AVOID RED", "FAKE TILES", "NO MERCY"], ["HOLD IT", "HOLD ON", "KEEP HOLDING"], ["GO CRAZY", "FULL SPEED", "LAST SPRINT"]]
 def load_scores(): return json.load(open("scores.json")) if os.path.exists("scores.json") else {}
+POPT = ["This beat gets stuck in your head 🎶 ({s})", "Cute level... until the red tiles 🍬 ({s})", "Sweet song, evil tiles 🍭 ({s})", "Can you keep the beat? 🎧 ({s})", "Turn the sound ON for this one 🔊 ({s})", "POV: your feet know the song 🦶 ({s})", "The cutest level is the hardest 💗 ({s})"]
 def plan(h, sc=None):
     import math
     sc = load_scores() if sc is None else sc; w = lambda f, k: math.exp(1.6 * sc.get(f, {}).get(k, {}).get("gain", 0))      # better results = picked more often, nothing ever disappears
-    n = len(h) + 1; R = random.Random(f"bonk-{n}"); used = [x["song"] for x in h]; keys = list(SONGS); recent = used[-2:]
+    n = len(h) + 1; R = random.Random(f"bonk-{n}"); used = [x["song"] for x in h]; pop = n % 2 == 0; keys = [k for k in SONGS if (SONGS[k].get('style') == 'pop') == pop]; recent = used[-2:]
     if sc.get("song"): c = [k for k in keys if k not in recent]; key = R.choices(c, [w("song", k) for k in c])[0]
     else: key = min(keys, key=lambda k: (used.count(k), max([i for i, x in enumerate(used) if x == k], default=-1)))
-    lastend = h[-1]["end"] if h else ""; ends = [e for e in ENDS if e != lastend]; end = R.choices(ends, [w('end', e) for e in ends])[0]; bare = lambda t, k: t.replace(SONGS[k]["tag"], "{s}"); recent_t = {bare(x["title"], x["song"]) for x in h[-9:]}; old = {x["title"] for x in h}
-    pool = [t for t in ENDS[end] if t not in recent_t] or list(ENDS[end]); R.shuffle(pool); titles = [t.format(s=SONGS[key]["tag"]) for t in pool]; title = next((t for t in titles if t not in old), f"{titles[0]} #{sum(x['song'] == key for x in h) + 1}")
-    fs = [x for x in OPEN if not h or x != h[-1]["worlds"][0]]; first = R.choices(fs, [w('first', x) for x in fs])[0]; fin = R.choice([x for x in LAST.get(key, ["prism", "space", "city", "club", "stadium"]) if x != first]); mid = R.sample([x for x in MID if x not in (first, fin)], 2)
-    return dict(n=n, song=key, seed=R.randrange(2, 900), end=end, title=title, worlds=[first, *mid, fin], words=[R.choice(x) for x in WORDS])
+    lastend = h[-1]["end"] if h else ""; ends = [e for e in ENDS if e != lastend]; end = R.choices(ends, [w('end', e) for e in ends])[0]; bare = lambda t, k: t.replace(f'({SONGS[k]["tag"]})', '({s})').replace(SONGS[k]["tag"], "{s}"); recent_t = {bare(x["title"], x["song"]) for x in h[-9:]}; old = {x["title"] for x in h}
+    base = POPT + ENDS[end] if pop else ENDS[end]; pool = [t for t in base if t not in recent_t] or list(base); R.shuffle(pool); titles = [t.format(s=SONGS[key]["tag"]) for t in pool]; title = next((t for t in titles if t not in old), f"{titles[0]} #{sum(x['song'] == key for x in h) + 1}")
+    popw = ['candy', 'club', 'prism', 'arcade', 'stadium', 'city', 'space']
+    fs = [x for x in (['candy', 'candy', 'club', 'stadium'] if pop else OPEN) if not h or x != h[-1]["worlds"][0]]; first = R.choices(fs, [w('first', x) for x in fs])[0]; fin = R.choice([x for x in (['candy', 'prism', 'club'] if pop else LAST.get(key, ["prism", "space", "city", "club", "stadium"])) if x != first] or ['prism']); mid = R.sample([x for x in (popw if pop else MID) if x not in (first, fin)], 2)
+    return dict(n=n, song=key, style='pop' if pop else 'classic', seed=R.randrange(2, 900), end=end, title=title, worlds=[first, *mid, fin], words=[R.choice(x) for x in WORDS])
 def check(d):
     p = json.loads(sp.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,duration", "-of", "json", f"{d}/video.mp4"]))["streams"]; v = next(s for s in p if s["codec_type"] == "video"); a = next(s for s in p if s["codec_type"] == "audio"); e = []
     if (v["width"], v["height"]) != (1080, 1920): e.append("size")
