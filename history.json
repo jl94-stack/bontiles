@@ -260,5 +260,28 @@
   "description": "Never show red to this one.\n\nLevel 1: Two Feet\nLevel 2: Avoid Red\nLevel 3: Hold On\nLevel 4: Full Speed\nSpeed: 134 to 190 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Toreador Song from Carmen (Bizet), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #toreador",
   "ready": true,
   "bytes": 51683361
+ },
+ {
+  "n": 14,
+  "song": "sugar",
+  "style": "pop",
+  "seed": 650,
+  "end": "MISSED",
+  "title": "My feet gave up at 99% 🦶 (Sugar Steps)",
+  "worlds": [
+   "candy",
+   "club",
+   "stadium",
+   "prism"
+  ],
+  "words": [
+   "TWO FEET",
+   "AVOID RED",
+   "HOLD IT",
+   "LAST SPRINT"
+  ],
+  "description": "The sweetest song. The meanest tiles.\n\nLevel 1: Two Feet\nLevel 2: Avoid Red\nLevel 3: Hold It\nLevel 4: Last Sprint\nSpeed: 118 to 142 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Sugar Steps (original song), written and performed by BonkTiles.\n\n#shorts #rhythmgame #popmusic",
+  "ready": true,
+  "bytes": 62124138
  }
 ]
