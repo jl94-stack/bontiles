@@ -283,5 +283,28 @@
   "description": "The sweetest song. The meanest tiles.\n\nLevel 1: Two Feet\nLevel 2: Avoid Red\nLevel 3: Hold It\nLevel 4: Last Sprint\nSpeed: 118 to 142 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Sugar Steps (original song), written and performed by BonkTiles.\n\n#shorts #rhythmgame #popmusic",
   "ready": true,
   "bytes": 62124138
+ },
+ {
+  "n": 15,
+  "song": "swan",
+  "style": "classic",
+  "seed": 536,
+  "end": "TRAPPED",
+  "title": "I fell for it at 99% 😭 (Swan Lake)",
+  "worlds": [
+   "arcade",
+   "stadium",
+   "club",
+   "city"
+  ],
+  "words": [
+   "RUN RUN",
+   "NO MERCY",
+   "KEEP HOLDING",
+   "FULL SPEED"
+  ],
+  "description": "Ballet, but with traps.\n\nLevel 1: Run Run\nLevel 2: No Mercy\nLevel 3: Keep Holding\nLevel 4: Full Speed\nSpeed: 136 to 192 BPM\n\nWhat % would you reach? Tell me below 👇\nNew level soon, subscribe so you don't miss it.\n\nMusic: Swan Lake (Tchaikovsky), arranged and performed by BonkTiles.\n\n#shorts #rhythmgame #swanlake",
+  "ready": true,
+  "bytes": 51165118
  }
 ]
